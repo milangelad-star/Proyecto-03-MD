@@ -23,7 +23,7 @@ grupo_b = [
 ]
 
 
-# Función para filtrar ruido técnico
+# Función para filtrar ruido técnico. Paso 1
 def filtrar_ruido(sesiones):
     sesiones_validas = []
     sesiones_ruido = []
@@ -46,3 +46,39 @@ print("-" * 50)
 print(f"Grupo B -> Total: {len(grupo_b)} | Válidas: {len(b_validas)} | Ruido: {len(b_ruido)}")
 print("Sesiones descartadas en B:", b_ruido)
 
+# Comparar Metricas claves Paso 2
+# crear una función reutilizable para calcular métricas sobre sesiones válidas
+
+def calcular_metricas(sesiones_validas):
+    total = len(sesiones_validas)
+    if total == 0:
+        return {
+            "sesiones_validas": 0,
+            "tasa_conversion": 0.0,
+            "promedio_clics": 0.0,
+            "tiempo_medio": 0.0,
+        }
+
+    conversiones = sum(1 for sesion in sesiones_validas if sesion["conversion"])
+    total_clics = sum(sesion["clics"] for sesion in sesiones_validas)
+    total_tiempo = sum(sesion["tiempo_seg"] for sesion in sesiones_validas)
+
+    return {
+        "sesiones_validas": total,
+        "tasa_conversion": conversiones / total,
+        "promedio_clics": total_clics / total,
+        "tiempo_medio": total_tiempo / total,
+    } 
+    
+    # Probamos con ambos grupos filtrados
+metricas_a = calcular_metricas(a_validas)
+metricas_b = calcular_metricas(b_validas)
+
+for nombre, m in [("Grupo A (Estándar)", metricas_a), ("Grupo B (Simplificado)", metricas_b)]:
+    print(f"\n=== {nombre} ===")
+    print(f"Sesiones válidas : {m['sesiones_validas']}")
+    print(f"Tasa conversión  : {m['tasa_conversion']:.2%}")
+    print(f"Promedio clics   : {m['promedio_clics']:.2f}")
+    print(f"Tiempo medio     : {m['tiempo_medio']:.2f} seg")
+    
+    

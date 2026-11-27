@@ -82,3 +82,35 @@ for nombre, m in [("Grupo A (Estándar)", metricas_a), ("Grupo B (Simplificado)"
     print(f"Tiempo medio     : {m['tiempo_medio']:.2f} seg")
     
     
+        
+# Aplicar regla de desición. Paso 3
+# Función para la regla de decisión (+10 % relativo respecto a A) 
+def recomendar_cambio(metricas_a, metricas_b, umbral=0.10):
+    tasa_a = metricas_a["tasa_conversion"]
+    tasa_b = metricas_b["tasa_conversion"]
+
+    if tasa_a == 0:
+        return 0.0, False, "No es posible calcular mejora relativa porque la tasa de A es 0 %."
+
+    mejora_relativa = (tasa_b - tasa_a) / tasa_a
+    aprobar_b = mejora_relativa >= umbral
+
+    if aprobar_b:
+        mensaje = (
+            f"RECOMENDACIÓN: Lanzar el Grupo B (botón simplificado). "
+            f"Mejora la conversión un {mejora_relativa:.2%} (supera el +{umbral:.0%})."
+        )
+    else:
+        mensaje = (
+            f"RECOMENDACIÓN: Mantener el Grupo A (botón estándar). "
+            f"La variación es {mejora_relativa:+.2%} (no alcanza el +{umbral:.0%})."
+        )
+
+    return mejora_relativa, aprobar_b, mensaje
+
+
+# Evaluamos la decisión final
+mejora, aprobar_b, mensaje_decision = recomendar_cambio(metricas_a, metricas_b, umbral=0.10)
+
+print("\n=== DECISIÓN DEL TEST A/B ===")
+print(mensaje_decision)
